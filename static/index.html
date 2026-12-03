@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Commande groupée Chester Wool</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Public+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="/static/style.css">
+<style>body{margin:0}[hidden]{display:none!important}.valider{width:100%;margin-top:14px;padding:12px;font-size:15px}.valider:disabled{opacity:.5;cursor:default}</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <div>
+    <h1>Commande groupée Chester Wool</h1>
+    <p class="sub">Laines écrues à teindre · tarifs grossiste juillet 2026 · vendues par sachets complets</p>
+    <p class="sub">Fournisseur : <a class="ext" href="https://www.chesterwool.com/" target="_blank" rel="noopener">chesterwool.com ↗</a> · cliquez sur le nom d'un fil pour voir sa fiche</p>
+  </div>
+  <div class="dl"><span class="dl-l">Date limite</span><span class="dl-d">mercredi 9 décembre</span><span id="state" class="pill open">Commande ouverte</span></div>
+</header>
+<div class="rule">
+  <div class="rule-n">×10<br><small>×25</small></div>
+  <div><strong>On commande par sachet complet, pas à l'écheveau.</strong><br>
+  Un sachet = <strong>10 écheveaux</strong> pour les fils classiques (1 kg en 100 g), mais <strong>25 écheveaux pour les minis (20 g) et les micros (10 g)</strong>. Le nombre exact est indiqué sous chaque prix. Les prix affichés sont ceux du sachet entier. Commandes ouvertes jusqu'au <strong>mercredi 9 décembre 2026 à minuit</strong>.</div>
+</div>
+
+<div style="margin-top:18px">
+  <div id="msg"></div>
+  <div class="grid">
+    <div>
+      <div class="tools">
+        <input id="q" type="search" placeholder="Chercher un fil, une matière, une réf… (ex. yak, 49118, mohair)">
+      </div>
+      <div class="chips" id="cats"></div>
+      <div class="list" id="list"></div>
+    </div>
+    <aside class="cart">
+      <h2>Mon panier</h2>
+      <div class="who">
+        <div><label class="fl" for="prenom">Prénom</label><input id="prenom" class="in" autocomplete="given-name" placeholder="Claire"></div>
+        <div><label class="fl" for="nom">Nom</label><input id="nom" class="in" autocomplete="family-name" placeholder="Martin"></div>
+        <div class="full"><label class="fl" for="email">E-mail</label><input id="email" class="in" type="email" autocomplete="email" inputmode="email" placeholder="claire.martin@exemple.fr"></div>
+      </div>
+      <div id="lines"></div>
+      <div class="tot" id="tot"></div>
+      <button class="btn primary valider" id="valider">Envoyer ma commande</button>
+      <div class="save" id="save"></div>
+      <p class="note">Hors frais de transport, répartis à la réception. Pour modifier votre commande, renvoyez-la avec le même e-mail : la nouvelle version remplace l'ancienne. Votre e-mail sert uniquement à vous prévenir de l'arrivée des laines.</p>
+    </aside>
+  </div>
+</div>
+</div>
+<script id="cat" type="application/json">__CATALOGUE__</script>
+<script id="cfg" type="application/json">__CONFIG__</script>
+<script>
+(function(){
+const C=JSON.parse(document.getElementById('cat').textContent).map(r=>({k:r[0],code:r[1],name:r[2],comp:r[3],cat:r[4],unit:r[5],kg:r[6],ppk:r[7],prix:r[8],nsw:!!r[9],nouv:!!r[10],url:r[11]?'https://www.chesterwool.com/products/'+r[11]:''}));
+const BY=Object.fromEntries(C.map(p=>[p.k,p]));
+const cfg=JSON.parse(document.getElementById('cfg').textContent);
+const LIMITE=new Date(cfg.limite);
+const CATS=['Tout','4ply / Sock','Sport','Lace','DK','Aran','Chunky','Sock Blanks','Broderie','Promo'];
+const $=id=>document.getElementById(id);
+const eur=n=>n.toLocaleString('fr-FR',{style:'currency',currency:'EUR'});
+const kgf=n=>n.toLocaleString('fr-FR',{maximumFractionDigits:3})+' kg';
+let state={prenom:'',nom:'',email:'',lignes:{}},cat='Tout',envoye=null;
+try{const d=JSON.parse(localStorage.getItem('cwc-draft')||'null');if(d&&d.lignes)state=Object.assign(state,d);}catch(e){}
+try{envoye=localStorage.getItem('cwc-envoye');}catch(e){}
+
+function ouvert(){return cfg.ouverte&&Date.now()<=LIMITE.getTime();}
+function jours(){const d=Math.ceil((LIMITE-Date.now())/864e5);return d>1?'encore '+d+' jours':d===1?'dernier jour':'délai dépassé';}
+function totals(lignes){let ht=0,kg=0,n=0;for(const k in lignes){const p=BY[k],q=lignes[k];if(!p||!q)continue;ht+=p.prix*q;kg+=p.kg*q;n+=q;}ht=Math.round(ht*100)/100;const tva=Math.round(ht*cfg.tva)/100;return{ht,tva,ttc:Math.round((ht+tva)*100)/100,kg,n};}
+function mailOk(m){return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test((m||'').trim());}
+function norm(s){return s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();}
+
+function renderCats(){const el=$('cats');el.innerHTML='';for(const c of CATS){const n=c==='Tout'?C.length:C.filter(p=>p.cat===c).length;const b=document.createElement('button');b.className='chip';b.setAttribute('aria-pressed',c===cat);b.innerHTML=c+'<small>'+n+'</small>';b.onclick=()=>{cat=c;renderCats();renderList();};el.appendChild(b);}}
+function renderList(){
+  const q=norm($('q').value.trim());const el=$('list');el.innerHTML='';
+  const items=C.filter(p=>(cat==='Tout'||p.cat===cat)&&(!q||norm(p.name+' '+p.comp+' '+p.code+' '+p.cat).includes(q)));
+  if(!items.length){el.innerHTML='<p class="empty">Aucun fil ne correspond.</p>';return;}
+  const frag=document.createDocumentFragment();
+  for(const p of items){
+    const n=state.lignes[p.k]||0;const r=document.createElement('div');r.className='row'+(n?' has':'');
+    const info=document.createElement('div');
+    info.innerHTML='<div><span class="nm"></span>'+(p.nouv?'<span class="tag new">NOUVEAU</span>':'')+(p.nsw?'<span class="tag" title="Non superwash">NSW</span>':'')+'</div><div class="comp"><span class="code"></span> · <span class="cp"></span></div>';
+    const nm=info.querySelector('.nm');if(p.url){const a=document.createElement('a');a.href=p.url;a.target='_blank';a.rel='noopener';a.className='ext';a.textContent=p.name;nm.appendChild(a);}else nm.textContent=p.name;
+    info.querySelector('.code').textContent=p.code+' · '+p.cat;info.querySelector('.cp').textContent=p.comp;
+    const pr=document.createElement('div');pr.className='price';pr.innerHTML='<b>'+eur(p.prix)+' HT</b><span>'+p.unit+'</span>';
+    const st=document.createElement('div');st.className='step';
+    const minus=document.createElement('button');minus.textContent='−';minus.setAttribute('aria-label','Retirer un sachet de '+p.name);minus.disabled=!n||!ouvert();
+    const out=document.createElement('output');out.textContent=n;
+    const plus=document.createElement('button');plus.textContent='+';plus.setAttribute('aria-label','Ajouter un sachet de '+p.name);plus.disabled=!ouvert();
+    minus.onclick=()=>setQ(p.k,n-1);plus.onclick=()=>setQ(p.k,n+1);
+    st.append(minus,out,plus);r.append(info,pr,st);frag.appendChild(r);
+  }
+  el.appendChild(frag);
+}
+function setQ(k,q){if(!ouvert())return;if(q<=0)delete state.lignes[k];else state.lignes[k]=q;changed();renderList();}
+function renderCart(){
+  const el=$('lines');const ks=Object.keys(state.lignes).filter(k=>BY[k]&&state.lignes[k]);
+  if(!ks.length){el.innerHTML='<p class="empty">Aucun sachet pour l\'instant. Utilisez le + à côté d\'un fil.</p>';}
+  else{const ul=document.createElement('ul');ul.className='lines';for(const k of ks){const p=BY[k],q=state.lignes[k];const li=document.createElement('li');const a=document.createElement('span');a.innerHTML='<span class="q"></span> ';a.querySelector('.q').textContent=q+' ×';a.append(p.name+' ('+p.unit.replace('sachet ','').replace(' sock blanks','')+')');const b=document.createElement('span');b.textContent=eur(p.prix*q);li.append(a,b);ul.appendChild(li);}el.innerHTML='';el.appendChild(ul);}
+  const t=totals(state.lignes);
+  $('tot').innerHTML='<div><span>'+t.n+' sachet'+(t.n>1?'s':'')+' · '+kgf(t.kg)+'</span><span></span></div><div><span>Total HT</span><span>'+eur(t.ht)+'</span></div><div><span>TVA '+cfg.tva.toLocaleString('fr-FR')+' %</span><span>'+eur(t.tva)+'</span></div><div class="ttc"><span>Total TTC</span><span>'+eur(t.ttc)+'</span></div>';
+  $('valider').disabled=!ouvert();
+}
+function setSave(cls,txt){const s=$('save');s.className='save '+cls;s.textContent=txt;}
+function changed(){renderCart();try{localStorage.setItem('cwc-draft',JSON.stringify(state));}catch(e){}
+  if(envoye)setSave('wait','Modifications non envoyées : cliquez sur « Envoyer ma commande » pour les enregistrer.');}
+for(const f of ['prenom','nom','email'])$(f).addEventListener('input',e=>{state[f]=e.target.value;changed();});
+$('q').addEventListener('input',renderList);
+
+$('valider').onclick=async()=>{
+  const manque=[!state.prenom.trim()&&'prénom',!state.nom.trim()&&'nom',!mailOk(state.email)&&'e-mail valide'].filter(Boolean);
+  if(manque.length){setSave('err','Indiquez votre '+manque.join(', ').replace(/, ([^,]*)$/,' et $1')+'.');return;}
+  const vide=!Object.keys(state.lignes).length;
+  const b=$('valider');b.disabled=true;setSave('wait','Envoi en cours…');
+  try{
+    const r=await fetch('/api/commande',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(state)});
+    const d=await r.json().catch(()=>({}));
+    if(!r.ok)throw new Error(d.erreur||'L\'envoi a échoué. Réessayez dans une minute.');
+    envoye=new Date().toISOString();try{localStorage.setItem('cwc-envoye',envoye);}catch(e){}
+    setSave('ok',vide?'Votre commande est annulée.':(d.remplacee?'Commande mise à jour':'Commande enregistrée')+' : '+eur(d.totaux.ttc)+' TTC. Merci !');
+  }catch(e){setSave('err',e.message);}
+  b.disabled=!ouvert();
+};
+
+function renderState(){
+  const p=$('state');p.className='pill '+(ouvert()?'open':'closed');p.textContent=ouvert()?'Ouverte · '+jours():'Commande close';
+  $('msg').innerHTML=ouvert()?'':'<div class="banner warn">La commande est close : les quantités ne peuvent plus être modifiées.</div>';
+  renderList();renderCart();
+}
+for(const f of ['prenom','nom','email'])$(f).value=state[f]||'';
+renderCats();renderState();
+if(envoye)setSave('ok','Vous avez déjà envoyé une commande. Pour la modifier, changez les quantités puis renvoyez-la.');
+})();
+</script>
+</body>
+</html>

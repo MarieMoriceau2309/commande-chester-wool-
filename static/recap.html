@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Récap Chester Wool</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Public+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="/static/style.css">
+<style>body{margin:0}[hidden]{display:none!important}.login{max-width:360px;margin:40px 0;display:grid;gap:10px}</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <div><h1>Récap Chester Wool</h1><p class="sub">Réservé à l'organisatrice · <a class="ext" href="/">voir la page de commande</a></p></div>
+  <span id="state" class="pill open">…</span>
+</header>
+
+<form class="login" id="login">
+  <label class="fl" for="mdp">Mot de passe</label>
+  <input id="mdp" class="in" type="password" autocomplete="current-password">
+  <button class="btn primary" type="submit">Afficher le récap</button>
+  <div class="save err" id="loginmsg"></div>
+</form>
+
+<div id="recap" hidden style="margin-top:18px">
+  <div class="admin"><button class="btn" id="refresh">Actualiser</button><span class="note" id="maj" style="margin:0"></span></div>
+  <div class="kpis" id="kpis"></div>
+  <section class="block">
+    <div class="bh"><h2>À commander au fournisseur</h2>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="copy">Copier le texte de commande</button><a class="btn" id="csv" href="#" style="text-decoration:none">Télécharger en CSV</a></div></div>
+    <div class="tablewrap"><table id="t-ref"></table></div>
+    <textarea class="out" id="txt" readonly hidden aria-label="Texte de commande"></textarea>
+  </section>
+  <section class="block">
+    <div class="bh"><h2>Par participante</h2><button class="btn" id="mails">Copier tous les e-mails</button></div>
+    <div class="tablewrap"><table id="t-pers"></table></div>
+  </section>
+</div>
+</div>
+<script id="cat" type="application/json">__CATALOGUE__</script>
+<script id="cfg" type="application/json">__CONFIG__</script>
+<script>
+(function(){
+const C=JSON.parse(document.getElementById('cat').textContent).map(r=>({k:r[0],code:r[1],name:r[2],unit:r[5],kg:r[6],ppk:r[7],prix:r[8],url:r[11]?'https://www.chesterwool.com/products/'+r[11]:''}));
+const BY=Object.fromEntries(C.map(p=>[p.k,p]));
+const cfg=JSON.parse(document.getElementById('cfg').textContent);
+const $=id=>document.getElementById(id);
+const eur=n=>n.toLocaleString('fr-FR',{style:'currency',currency:'EUR'});
+const kgf=n=>n.toLocaleString('fr-FR',{maximumFractionDigits:3})+' kg';
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let mdp='';try{mdp=sessionStorage.getItem('cwc-mdp')||'';}catch(e){}
+let all=[];
+$('state').className='pill '+(cfg.ouverte?'open':'closed');$('state').textContent=cfg.ouverte?'Commande ouverte':'Commande close';
+
+function totals(lignes){let ht=0,kg=0,n=0;for(const k in lignes){const p=BY[k],q=lignes[k];if(!p||!q)continue;ht+=p.prix*q;kg+=p.kg*q;n+=q;}ht=Math.round(ht*100)/100;const tva=Math.round(ht*cfg.tva)/100;return{ht,tva,ttc:Math.round((ht+tva)*100)/100,kg,n};}
+
+async function charger(){
+  const r=await fetch('/api/recap',{headers:{'X-Mot-De-Passe':mdp}});
+  if(r.status===401){$('recap').hidden=true;$('login').hidden=false;$('loginmsg').textContent=mdp?'Mot de passe incorrect.':'';return;}
+  if(!r.ok){$('maj').textContent='Impossible de lire Notion pour le moment. Réessayez.';return;}
+  try{sessionStorage.setItem('cwc-mdp',mdp);}catch(e){}
+  all=(await r.json()).commandes;$('login').hidden=true;$('recap').hidden=false;
+  $('csv').href='/api/recap.csv?mdp='+encodeURIComponent(mdp);
+  $('maj').textContent='Mis à jour à '+new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+  render();
+}
+function agg(){
+  const refs={},pers=[];let ht=0,kg=0,n=0;
+  for(const d of all){const t=totals(d.lignes);if(!t.n)continue;pers.push(Object.assign({t,full:(d.prenom+' '+d.nom).trim()||'Sans nom'},d));
+    for(const k in d.lignes)refs[k]=(refs[k]||0)+d.lignes[k];ht+=t.ht;kg+=t.kg;n+=t.n;}
+  ht=Math.round(ht*100)/100;pers.sort((a,b)=>(a.nom+a.prenom).localeCompare(b.nom+b.prenom,'fr'));
+  const rl=Object.keys(refs).filter(k=>BY[k]).map(k=>({p:BY[k],q:refs[k]})).sort((a,b)=>a.p.code.localeCompare(b.p.code));
+  return{rl,pers,ht,kg,n,tva:Math.round(ht*cfg.tva)/100};
+}
+function render(){
+  const g=agg();const ttc=Math.round((g.ht+g.tva)*100)/100;const pct=Math.min(100,g.kg/5*100);
+  $('kpis').innerHTML=
+   '<div class="kpi"><div class="l">Participantes</div><div class="v">'+g.pers.length+'</div><div class="s">'+g.n+' sachets au total</div></div>'+
+   '<div class="kpi"><div class="l">Poids total</div><div class="v">'+kgf(g.kg)+'</div><div class="s">'+(g.kg>=5?'Minimum grossiste de 5 kg atteint':'Encore '+kgf(Math.round((5-g.kg)*1000)/1000)+' pour le minimum de 5 kg')+'</div><div class="bar'+(g.kg<5?' low':'')+'"><i style="width:'+pct+'%"></i></div></div>'+
+   '<div class="kpi"><div class="l">Total HT</div><div class="v">'+eur(g.ht)+'</div><div class="s">TVA '+cfg.tva.toLocaleString('fr-FR')+' % : '+eur(g.tva)+'</div></div>'+
+   '<div class="kpi"><div class="l">Total TTC</div><div class="v">'+eur(ttc)+'</div><div class="s">Hors transport (France 5–24 kg : 20,00 € HT)</div></div>';
+  const tr=$('t-ref');
+  if(!g.rl.length)tr.innerHTML='<tbody><tr><td>Aucune commande pour l\'instant.</td></tr></tbody>';
+  else{let h='<thead><tr><th>Réf.</th><th>Fil</th><th>Conditionnement</th><th class="n">Sachets</th><th class="n">Poids</th><th class="n">€/kg HT</th><th class="n">Total HT</th></tr></thead><tbody>';
+    for(const {p,q} of g.rl)h+='<tr><td class="code">'+esc(p.code)+'</td><td>'+(p.url?'<a class="ext" href="'+p.url+'" target="_blank" rel="noopener">'+esc(p.name)+'</a>':esc(p.name))+'</td><td>'+esc(p.unit)+'</td><td class="n">'+q+'</td><td class="n">'+kgf(p.kg*q)+'</td><td class="n">'+eur(p.ppk)+'</td><td class="n">'+eur(p.prix*q)+'</td></tr>';
+    tr.innerHTML=h+'</tbody><tfoot><tr><td colspan="3">Total</td><td class="n">'+g.n+'</td><td class="n">'+kgf(g.kg)+'</td><td></td><td class="n">'+eur(g.ht)+'</td></tr></tfoot>';}
+  const tp=$('t-pers');
+  if(!g.pers.length){tp.innerHTML='<tbody><tr><td>Personne n\'a encore commandé.</td></tr></tbody>';}
+  else{tp.innerHTML='<thead><tr><th>Participante</th><th>E-mail</th><th class="n">Sachets</th><th class="n">HT</th><th class="n">TVA</th><th class="n">TTC</th><th></th></tr></thead>';const tb=document.createElement('tbody');
+    for(const x of g.pers){const r=document.createElement('tr');const c1=document.createElement('td');const det=document.createElement('details');const sm=document.createElement('summary');sm.textContent=x.full;const dv=document.createElement('div');dv.className='det';
+      dv.textContent=Object.keys(x.lignes).filter(k=>BY[k]).map(k=>x.lignes[k]+' × '+BY[k].name+' ('+BY[k].code+')').join(' · ');det.append(sm,dv);c1.appendChild(det);
+      const ce=document.createElement('td');ce.textContent=x.email||'—';r.append(c1,ce);
+      for(const v of [x.t.n,eur(x.t.ht),eur(x.t.tva),eur(x.t.ttc)]){const td=document.createElement('td');td.className='n';td.textContent=v;r.appendChild(td);}
+      const td=document.createElement('td');const del=document.createElement('button');del.className='btn danger';del.textContent='Supprimer';
+      del.onclick=async()=>{if(del.dataset.c){const rr=await fetch('/api/commande/'+x.id,{method:'DELETE',headers:{'X-Mot-De-Passe':mdp}});if(rr.ok){all=all.filter(o=>o.id!==x.id);render();}else del.textContent='Échec';}else{del.dataset.c='1';del.textContent='Confirmer ?';setTimeout(()=>{delete del.dataset.c;del.textContent='Supprimer';},4000);}};
+      td.appendChild(del);r.appendChild(td);tb.appendChild(r);}
+    tp.appendChild(tb);
+    const tf=document.createElement('tfoot');tf.innerHTML='<tr><td>Total</td><td></td><td class="n">'+g.n+'</td><td class="n">'+eur(g.ht)+'</td><td class="n">'+eur(g.tva)+'</td><td class="n">'+eur(ttc)+'</td><td></td></tr>';tp.appendChild(tf);}
+  let t='Hello,\n\nPlease find below our order (EU price list July 2026), to be shipped to France:\n\n';
+  for(const {p,q} of g.rl)t+=p.code+' – '+p.name+' – '+q+' x '+p.unit.replace(/^sachet (\d+) sock blanks × /,'bag of $1 x ').replace(/^sachet (\d+) × /,'bag of $1 x ').replace('cône de 1 kg','1 kg cone').replace('pack de 85 écheveaux (3 g)','pack of 85 hanks')+' ('+(Math.round(p.kg*q*1000)/1000)+' kg)\n';
+  t+='\nTotal weight: '+(Math.round(g.kg*1000)/1000)+' kg\n\nCould you confirm availability, the shipping cost and your bank details?\n\nThank you,\n';
+  $('txt').value=t;
+}
+async function copier(btn,txt,label){try{await navigator.clipboard.writeText(txt);btn.textContent='Copié !';}catch(e){const ta=$('txt');ta.hidden=false;ta.value=txt;ta.focus();ta.select();btn.textContent='Sélectionné ci-dessous';}setTimeout(()=>btn.textContent=label,2500);}
+$('copy').onclick=()=>{$('txt').hidden=false;copier($('copy'),$('txt').value,'Copier le texte de commande');};
+$('mails').onclick=()=>copier($('mails'),agg().pers.map(x=>x.email).filter(Boolean).join(', '),'Copier tous les e-mails');
+$('refresh').onclick=charger;
+$('login').onsubmit=e=>{e.preventDefault();mdp=$('mdp').value;charger();};
+if(mdp)charger();
+})();
+</script>
+</body>
+</html>

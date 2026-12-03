@@ -1,0 +1,20 @@
+services:
+  - type: web
+    name: commande-chester-wool
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app
+    envVars:
+      - key: NOTION_TOKEN
+        sync: false
+      - key: MOT_DE_PASSE_RECAP
+        sync: false
+      - key: NOTION_DB_ID
+        value: 42950f8c3a8e81aabd8ce0d0519d2215
+      - key: DATE_LIMITE
+        value: "2026-12-09T23:59:59+01:00"
+      - key: TVA
+        value: "20"
+      - key: COMMANDE_OUVERTE
+        value: "1"
