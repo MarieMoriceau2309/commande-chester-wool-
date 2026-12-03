@@ -7,106 +7,56 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Public+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="/static/style.css">
-<style>body{margin:0}[hidden]{display:none!important}.chips{display:grid;gap:8px}.chiprow{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.chiplab{font-size:11px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);width:74px}.chip.clear{border-style:dashed;color:var(--muted)}.grp{border-bottom:1px solid var(--line);padding:12px 2px}.grp.has{background:var(--indigo-soft);margin:0 -8px;padding-left:10px;padding-right:10px;border-radius:6px}.ghead .nm{font-weight:600}.fibs{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.fib{font-size:11.5px;padding:1px 7px;border-radius:99px;background:var(--bg);border:1px solid var(--line);color:var(--muted)}.fmt{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px 16px;align-items:center;margin-top:8px;padding-left:12px;border-left:2px solid var(--line)}.fmt.on{border-left-color:var(--indigo)}.fl1{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}.fname{font-size:14px;font-weight:500}@media (max-width:520px){.fmt{grid-template-columns:minmax(0,1fr) auto}.fmt .price{grid-column:1;grid-row:2;text-align:left}.fmt .price b{display:inline;margin-right:6px}.fmt .step{grid-row:1/3;grid-column:2}.chiplab{width:100%}}.valider{width:100%;margin-top:14px;padding:12px;font-size:15px}.valider:disabled{opacity:.5;cursor:default}</style>
-
-<style>
-/* Pleine largeur : filtres | catalogue en cartes | panier collant */
-.wrap{max-width:none;padding-left:max(24px,env(safe-area-inset-left,0px));padding-right:max(24px,env(safe-area-inset-right,0px))}
-.dl-d{font-size:20px}
-.steps{list-style:none;margin:18px 0 22px;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-.steps li{display:flex;gap:12px;align-items:flex-start;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
-.steps b{flex:none;width:30px;height:30px;border-radius:50%;background:var(--indigo);color:var(--surface);display:grid;place-items:center;font-family:var(--f-display);font-weight:400;font-size:16px}
-.steps strong{display:block;font-size:15px;margin-bottom:2px}
-.steps span{font-size:13.5px;color:var(--muted);line-height:1.45}
-.steps em{font-style:normal;font-weight:600;color:var(--ink)}
-.layout{display:grid;grid-template-columns:230px minmax(0,1fr) 360px;gap:24px;align-items:start}
-.filters{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;padding-right:4px}
-.filters .chiprow{gap:6px}
-.filters .chiplab{width:100%;margin-top:6px}
-.searchbar{position:sticky;top:0;z-index:5;display:flex;gap:8px;align-items:center;background:var(--bg);padding:6px 0 10px}
-.searchbar input{flex:1;min-width:0;font:inherit;font-size:15px;padding:11px 14px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink)}
-#count{margin:0 0 10px}
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px;align-items:start}
-.cards .grp{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:0}
-.cards .grp.has{background:var(--surface);border-color:var(--indigo);box-shadow:0 0 0 1px var(--indigo);margin:0;padding:14px 16px}
-.cards .grp .ghead .nm{font-size:16px}
-.cards .fmt{padding:6px 0 6px 10px;margin-top:6px}
-.cards .fmt .price b{font-size:14px}
-.cards .empty{grid-column:1/-1}
-aside.cart{top:12px;max-height:calc(100vh - 24px);overflow:auto}
-aside.cart h2{margin-bottom:4px}
-.cline{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
-.cline .cn{font-weight:500}
-.cline .cu{font-size:12px;color:var(--muted)}
-.cline .cp{grid-column:1;font-variant-numeric:tabular-nums;font-size:13px}
-.cline .step{grid-row:1/4;grid-column:2}
-.cline .step button{width:30px;height:30px}
-aside.cart .tot{margin:12px 0 16px}
-aside.cart .who{border-top:1px solid var(--line);padding-top:14px}
-.bar{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;justify-content:space-between;align-items:center;gap:12px;border:0;font:inherit;background:var(--indigo);color:var(--surface);padding:14px max(20px,env(safe-area-inset-right,0px)) calc(14px + env(safe-area-inset-bottom,0px)) max(20px,env(safe-area-inset-left,0px));font-size:15px;box-shadow:0 -4px 16px rgba(0,0,0,.15)}
-.bar b{white-space:nowrap}
-@keyframes bump{50%{transform:scale(1.25)}}
-.bump{animation:bump .25s}
-@media (max-width:1180px){.layout{grid-template-columns:minmax(0,1fr) 340px}.filters{grid-column:1/-1;position:static;max-height:none;overflow:visible}.filters .chiplab{width:74px;margin-top:0}}
-@media (max-width:860px){.layout{grid-template-columns:minmax(0,1fr)}aside.cart{max-height:none;overflow:visible}.steps{grid-template-columns:1fr}.wrap{padding-bottom:90px}}
-@media (min-width:861px){.bar{display:none!important}}
-@media (max-width:520px){.wrap{padding-left:max(14px,env(safe-area-inset-left,0px));padding-right:max(14px,env(safe-area-inset-right,0px))}.cards{grid-template-columns:minmax(0,1fr)}.filters .chiplab{width:100%}}
-@media (max-width:860px){.filters .chiprow{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}.filters .chiprow::-webkit-scrollbar{display:none}.filters .chip{flex:none}.filters .chiplab{width:auto;flex:none;margin-right:2px}}
-@media (prefers-reduced-motion:reduce){.bump{animation:none}}
-</style>
+<style>body{margin:0}[hidden]{display:none!important}.chips{display:grid;gap:8px}.chiprow{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.chiplab{font-size:11px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);width:74px}.chip.clear{border-style:dashed;color:var(--muted)}.grp{border-bottom:1px solid var(--line);padding:12px 2px}.grp.has{background:var(--indigo-soft);margin:0 -8px;padding-left:10px;padding-right:10px;border-radius:6px}.ghead .nm{font-weight:600}.fibs{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.fib{font-size:11.5px;padding:1px 7px;border-radius:99px;background:var(--bg);border:1px solid var(--line);color:var(--muted)}.fmt{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px 16px;align-items:center;margin-top:8px;padding-left:12px;border-left:2px solid var(--line)}.fmt.on{border-left-color:var(--indigo)}.fl1{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}.fname{font-size:14px;font-weight:500}@media (max-width:520px){.fmt{grid-template-columns:minmax(0,1fr) auto}.fmt .price{grid-column:1;grid-row:2;text-align:left}.fmt .price b{display:inline;margin-right:6px}.fmt .step{grid-row:1/3;grid-column:2}.chiplab{width:100%}}.wrap{max-width:1400px}.gtop{display:flex;gap:14px;align-items:flex-start}.gtop .ghead{flex:1;min-width:0}.ph{flex:none;width:76px;height:76px;border-radius:8px;overflow:hidden;background:var(--bg);border:1px solid var(--line);display:block}.ph img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .2s}a.ph:hover img{transform:scale(1.06)}.grp .fmt{margin-left:90px}@media (max-width:520px){.ph{width:60px;height:60px}.grp .fmt{margin-left:0}}.valider{width:100%;margin-top:14px;padding:12px;font-size:15px}.valider:disabled{opacity:.5;cursor:default}</style>
 </head>
 <body>
 <div class="wrap">
 <header class="top">
   <div>
     <h1>Commande groupée Chester Wool</h1>
-    <p class="sub">Laines écrues à teindre, au tarif grossiste · fournisseur <a class="ext" href="https://www.chesterwool.com/" target="_blank" rel="noopener">chesterwool.com ↗</a></p>
+    <p class="sub">Laines écrues à teindre · tarifs grossiste juillet 2026 · vendues par sachets complets</p>
+    <p class="sub">Fournisseur : <a class="ext" href="https://www.chesterwool.com/" target="_blank" rel="noopener">chesterwool.com ↗</a> · cliquez sur le nom d'un fil pour voir sa fiche</p>
   </div>
   <div class="dl"><span class="dl-l">Date limite</span><span class="dl-d">mercredi 9 décembre</span><span id="state" class="pill open">Commande ouverte</span></div>
 </header>
+<div class="rule">
+  <div class="rule-n">×10<br><small>×25</small></div>
+  <div><strong>On commande par sachet complet, pas à l'écheveau.</strong><br>
+  Un sachet = <strong>10 écheveaux</strong> pour les fils classiques (1 kg en 100 g), mais <strong>25 écheveaux pour les minis (20 g) et les micros (10 g)</strong>. Le nombre exact est indiqué sous chaque prix. Les prix affichés sont ceux du sachet entier. Commandes ouvertes jusqu'au <strong>mercredi 9 décembre 2026 à minuit</strong>.</div>
+</div>
 
-<ol class="steps">
-  <li><b>1</b><div><strong>Choisissez vos fils</strong><span>On commande par <em>sachet complet</em> : 10 écheveaux, ou 25 pour les minis et micros. Le nom d'un fil ouvre sa fiche chez Chester Wool.</span></div></li>
-  <li><b>2</b><div><strong>Indiquez vos coordonnées</strong><span>Prénom, nom et e-mail, dans le panier. L'e-mail sert seulement à vous prévenir de l'arrivée des laines.</span></div></li>
-  <li><b>3</b><div><strong>Envoyez votre commande</strong><span>Avant le mercredi 9 décembre à minuit. Vous pouvez la modifier en la renvoyant avec le même e-mail.</span></div></li>
-</ol>
-<div id="msg"></div>
-
-<div class="layout">
-  <aside class="filters">
-    <div class="chips" id="cats"></div>
-  </aside>
-
-  <main class="cat">
-    <div class="searchbar">
-      <input id="q" type="search" placeholder="Chercher un fil, une matière, une réf. (yak, 49118, mohair…)">
-      <button class="chip" id="mine" aria-pressed="false">Ma sélection <small id="minen">0</small></button>
+<div style="margin-top:18px">
+  <div id="msg"></div>
+  <div class="grid">
+    <div>
+      <div class="tools">
+        <input id="q" type="search" placeholder="Chercher un fil, une matière, une réf… (ex. yak, 49118, mohair)">
+      </div>
+      <div class="chips" id="cats"></div>
+      <p class="note" id="count" style="margin:0 0 8px"></p>
+      <div class="list" id="list"></div>
     </div>
-    <p class="note" id="count"></p>
-    <div class="cards" id="list"></div>
-  </main>
-
-  <aside class="cart" id="panier">
-    <h2>Mon panier</h2>
-    <div id="lines"></div>
-    <div class="tot" id="tot"></div>
-    <div class="who">
-      <div><label class="fl" for="prenom">Prénom</label><input id="prenom" class="in" autocomplete="given-name" placeholder="Claire"></div>
-      <div><label class="fl" for="nom">Nom</label><input id="nom" class="in" autocomplete="family-name" placeholder="Martin"></div>
-      <div class="full"><label class="fl" for="email">E-mail</label><input id="email" class="in" type="email" autocomplete="email" inputmode="email" placeholder="claire.martin@exemple.fr"></div>
-    </div>
-    <button class="btn primary valider" id="valider">Envoyer ma commande</button>
-    <div class="save" id="save"></div>
-    <p class="note">Prix hors frais de transport, qui seront répartis à la réception.</p>
-  </aside>
+    <aside class="cart">
+      <h2>Mon panier</h2>
+      <div class="who">
+        <div><label class="fl" for="prenom">Prénom</label><input id="prenom" class="in" autocomplete="given-name" placeholder="Claire"></div>
+        <div><label class="fl" for="nom">Nom</label><input id="nom" class="in" autocomplete="family-name" placeholder="Martin"></div>
+        <div class="full"><label class="fl" for="email">E-mail</label><input id="email" class="in" type="email" autocomplete="email" inputmode="email" placeholder="claire.martin@exemple.fr"></div>
+      </div>
+      <div id="lines"></div>
+      <div class="tot" id="tot"></div>
+      <button class="btn primary valider" id="valider">Envoyer ma commande</button>
+      <div class="save" id="save"></div>
+      <p class="note">Hors frais de transport, répartis à la réception. Pour modifier votre commande, renvoyez-la avec le même e-mail : la nouvelle version remplace l'ancienne. Votre e-mail sert uniquement à vous prévenir de l'arrivée des laines.</p>
+    </aside>
+  </div>
 </div>
 </div>
-<button class="bar" id="bar" hidden><span id="bartxt"></span><b>Voir mon panier</b></button>
 <script id="cat" type="application/json">__CATALOGUE__</script>
 <script id="cfg" type="application/json">__CONFIG__</script>
 <script>
 (function(){
-const C=JSON.parse(document.getElementById('cat').textContent).map(r=>({k:r[0],code:r[1],name:r[2],comp:r[3],cat:r[4],unit:r[5],kg:r[6],ppk:r[7],prix:r[8],nsw:!!r[9],nouv:!!r[10],url:r[11]?'https://www.chesterwool.com/products/'+r[11]:''}));
+const C=JSON.parse(document.getElementById('cat').textContent).map(r=>({k:r[0],code:r[1],name:r[2],comp:r[3],cat:r[4],unit:r[5],kg:r[6],ppk:r[7],prix:r[8],nsw:!!r[9],nouv:!!r[10],url:r[11]?'https://www.chesterwool.com/products/'+r[11]:'',img:r[12]||''}));
 const BY=Object.fromEntries(C.map(p=>[p.k,p]));
 const cfg=JSON.parse(document.getElementById('cfg').textContent);
 const LIMITE=new Date(cfg.limite);
@@ -114,7 +64,7 @@ const CATS=['Tout','Lace','Fingering','Sport','DK','Aran','Chunky','Sock Blanks'
 const $=id=>document.getElementById(id);
 const eur=n=>n.toLocaleString('fr-FR',{style:'currency',currency:'EUR'});
 const kgf=n=>n.toLocaleString('fr-FR',{maximumFractionDigits:3})+' kg';
-let state={prenom:'',nom:'',email:'',lignes:{}},cat='Tout',envoye=null,onlyMine=false;
+let state={prenom:'',nom:'',email:'',lignes:{}},cat='Tout',envoye=null;
 try{const d=JSON.parse(localStorage.getItem('cwc-draft')||'null');if(d&&d.lignes)state=Object.assign(state,d);}catch(e){}
 try{envoye=localStorage.getItem('cwc-envoye');}catch(e){}
 
@@ -138,7 +88,7 @@ const GROUPES=(()=>{const m=new Map();for(const p of C){p.fib=fibres(p);const g=
     for(const p of v){let suf=p.name.startsWith(base.name)?p.name.slice(base.name.length).trim():'';const g=(p.unit.match(/× (\d+) g/)||[])[1];
       if(/^micros?$/i.test(suf))p.fmt='Micros de '+g+' g';else if(/^minis?$/i.test(suf))p.fmt='Minis de '+g+' g';
       else if((!suf||/^\d+s$/i.test(suf))&&g)p.fmt='Écheveaux de '+g+' g';else if(/long/i.test(suf)&&g)p.fmt='Écheveaux longs de '+g+' g';else if(/cone/i.test(suf)||/cône/.test(p.unit))p.fmt='Cône de 1 kg';else p.fmt=suf;}
-    return{nom:base.name,comp:base.comp,cat:base.cat,url:base.url,nouv:v.some(p=>p.nouv),nsw:v.every(p=>p.nsw),fib:[...new Set(v.flatMap(p=>p.fib))],v,txt:norm(v.map(p=>p.name+' '+p.code).join(' ')+' '+base.comp+' '+base.cat)};});})();
+    return{img:(v.find(p=>p.img)||{}).img||'',nom:base.name,comp:base.comp,cat:base.cat,url:base.url,nouv:v.some(p=>p.nouv),nsw:v.every(p=>p.nsw),fib:[...new Set(v.flatMap(p=>p.fib))],v,txt:norm(v.map(p=>p.name+' '+p.code).join(' ')+' '+base.comp+' '+base.cat)};});})();
 let fib=new Set();
 function chip(label,n,on,click){const b=document.createElement('button');b.className='chip';b.setAttribute('aria-pressed',on);b.innerHTML='';b.append(label);const s=document.createElement('small');s.textContent=n;b.appendChild(s);b.onclick=click;return b;}
 function renderCats(){
@@ -160,9 +110,9 @@ function stepper(p){
 }
 function renderList(){
   const q=norm($('q').value.trim());const el=$('list');el.innerHTML='';
-  const items=GROUPES.filter(g=>onlyMine?g.v.some(p=>state.lignes[p.k]):(cat==='Tout'||g.cat===cat)&&[...fib].every(f=>g.fib.includes(f))&&(!q||g.txt.includes(q)));
+  const items=GROUPES.filter(g=>(cat==='Tout'||g.cat===cat)&&[...fib].every(f=>g.fib.includes(f))&&(!q||g.txt.includes(q)));
   $('count').textContent=items.length+' qualité'+(items.length>1?'s':'')+' · '+items.reduce((a,g)=>a+g.v.length,0)+' formats';
-  if(!items.length){el.innerHTML='<p class="empty">'+(onlyMine?'Votre sélection est vide pour l\'instant.':'Aucun fil ne correspond. Essayez d\'enlever une matière.')+'</p>';return;}
+  if(!items.length){el.innerHTML='<p class="empty">Aucun fil ne correspond. Essayez d\'enlever une matière.</p>';return;}
   const frag=document.createDocumentFragment();
   for(const g of items){
     const has=g.v.some(p=>state.lignes[p.k]);const card=document.createElement('div');card.className='grp'+(has?' has':'');
@@ -171,7 +121,10 @@ function renderList(){
     const nm=head.querySelector('.nm');if(g.url){const a=document.createElement('a');a.href=g.url;a.target='_blank';a.rel='noopener';a.className='ext';a.textContent=g.nom;nm.appendChild(a);}else nm.textContent=g.nom;
     head.querySelector('.cp').textContent=g.cat+' · '+g.comp;
     const fb=head.querySelector('.fibs');for(const f of g.fib.filter(f=>f!=='Non superwash')){const s=document.createElement('span');s.className='fib';s.textContent=f;fb.appendChild(s);}
-    card.appendChild(head);
+    const top=document.createElement('div');top.className='gtop';const ph=document.createElement(g.url?'a':'div');ph.className='ph';
+    if(g.url){ph.href=g.url;ph.target='_blank';ph.rel='noopener';ph.title='Voir la fiche sur chesterwool.com';}
+    if(g.img){const im=document.createElement('img');im.loading='lazy';im.alt=g.nom;im.src=g.img+(g.img.includes('?')?'&':'?')+'width=240';im.onerror=()=>im.remove();ph.appendChild(im);}
+    top.append(ph,head);card.appendChild(top);
     for(const p of g.v){
       const r=document.createElement('div');r.className='fmt'+(state.lignes[p.k]?' on':'');
       const a=document.createElement('div');a.className='fl1';const b=document.createElement('span');b.className='fname';b.textContent=p.fmt||'Sachet';const c=document.createElement('span');c.className='code';c.textContent=p.code;a.append(b,c);
@@ -185,24 +138,17 @@ function renderList(){
 function setQ(k,q){if(!ouvert())return;if(q<=0)delete state.lignes[k];else state.lignes[k]=q;changed();renderList();}
 function renderCart(){
   const el=$('lines');const ks=Object.keys(state.lignes).filter(k=>BY[k]&&state.lignes[k]);
-  if(!ks.length){el.innerHTML='<p class="empty">Votre panier est vide. Cliquez sur + à côté d\'un format pour ajouter un sachet.</p>';}
-  else{el.innerHTML='';for(const k of ks){const p=BY[k],q=state.lignes[k];const r=document.createElement('div');r.className='cline';
-    const n=document.createElement('div');n.className='cn';n.textContent=p.name;const u=document.createElement('div');u.className='cu';u.textContent=p.code+' · '+p.unit;
-    const c=document.createElement('div');c.className='cp';c.textContent=q+' × '+eur(p.prix)+' = '+eur(p.prix*q)+' HT';
-    r.append(n,stepper(p),u,c);el.appendChild(r);}}
+  if(!ks.length){el.innerHTML='<p class="empty">Aucun sachet pour l\'instant. Utilisez le + à côté d\'un fil.</p>';}
+  else{const ul=document.createElement('ul');ul.className='lines';for(const k of ks){const p=BY[k],q=state.lignes[k];const li=document.createElement('li');const a=document.createElement('span');a.innerHTML='<span class="q"></span> ';a.querySelector('.q').textContent=q+' ×';a.append(p.name+' ('+p.unit.replace('sachet ','').replace(' sock blanks','')+')');const b=document.createElement('span');b.textContent=eur(p.prix*q);li.append(a,b);ul.appendChild(li);}el.innerHTML='';el.appendChild(ul);}
   const t=totals(state.lignes);
-  $('tot').innerHTML=(t.n?'<div><span>'+t.n+' sachet'+(t.n>1?'s':'')+' · '+kgf(t.kg)+'</span><span></span></div>':'')+'<div><span>Total HT</span><span>'+eur(t.ht)+'</span></div><div><span>TVA '+cfg.tva.toLocaleString('fr-FR')+' %</span><span>'+eur(t.tva)+'</span></div><div class="ttc"><span>Total TTC</span><span>'+eur(t.ttc)+'</span></div>';
+  $('tot').innerHTML='<div><span>'+t.n+' sachet'+(t.n>1?'s':'')+' · '+kgf(t.kg)+'</span><span></span></div><div><span>Total HT</span><span>'+eur(t.ht)+'</span></div><div><span>TVA '+cfg.tva.toLocaleString('fr-FR')+' %</span><span>'+eur(t.tva)+'</span></div><div class="ttc"><span>Total TTC</span><span>'+eur(t.ttc)+'</span></div>';
   $('valider').disabled=!ouvert();
-  const mn=$('minen');if(mn.textContent!==String(t.n)){mn.textContent=t.n;mn.classList.remove('bump');void mn.offsetWidth;mn.classList.add('bump');}
-  $('bar').hidden=!t.n;$('bartxt').textContent=t.n+' sachet'+(t.n>1?'s':'')+' · '+eur(t.ttc)+' TTC';
 }
 function setSave(cls,txt){const s=$('save');s.className='save '+cls;s.textContent=txt;}
 function changed(){renderCart();try{localStorage.setItem('cwc-draft',JSON.stringify(state));}catch(e){}
   if(envoye)setSave('wait','Modifications non envoyées : cliquez sur « Envoyer ma commande » pour les enregistrer.');}
 for(const f of ['prenom','nom','email'])$(f).addEventListener('input',e=>{state[f]=e.target.value;changed();});
 $('q').addEventListener('input',renderList);
-$('mine').onclick=()=>{onlyMine=!onlyMine;$('mine').setAttribute('aria-pressed',onlyMine);renderList();};
-$('bar').onclick=()=>$('panier').scrollIntoView({behavior:'smooth',block:'start'});
 
 $('valider').onclick=async()=>{
   const manque=[!state.prenom.trim()&&'prénom',!state.nom.trim()&&'nom',!mailOk(state.email)&&'e-mail valide'].filter(Boolean);
