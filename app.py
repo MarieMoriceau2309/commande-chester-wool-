@@ -17,7 +17,7 @@ NOTION_DB_ID = os.environ.get("NOTION_DB_ID", "42950f8c3a8e81aabd8ce0d0519d2215"
 MOT_DE_PASSE = os.environ.get("MOT_DE_PASSE_RECAP", "")
 TVA = float(os.environ.get("TVA", "20"))
 OUVERTE = os.environ.get("COMMANDE_OUVERTE", "1") != "0"
-DATE_LIMITE = datetime.fromisoformat(os.environ.get("DATE_LIMITE", "2026-12-09T23:59:59+01:00"))
+DATE_LIMITE = datetime.fromisoformat(os.environ.get("DATE_LIMITE", "2026-12-13T23:59:59+01:00"))
 
 NOTION = "https://api.notion.com/v1"
 HEADERS = {
