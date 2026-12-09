@@ -17,12 +17,12 @@
     <p class="sub">Laines écrues à teindre · tarifs grossiste juillet 2026 · vendues par sachets complets</p>
     <p class="sub">Fournisseur : <a class="ext" href="https://www.chesterwool.com/" target="_blank" rel="noopener">chesterwool.com ↗</a> · cliquez sur le nom d'un fil pour voir sa fiche</p>
   </div>
-  <div class="dl"><span class="dl-l">Date limite</span><span class="dl-d">mercredi 9 décembre</span><span id="state" class="pill open">Commande ouverte</span></div>
+  <div class="dl"><span class="dl-l">Date limite</span><span class="dl-d" id="dl1">dimanche 13 décembre</span><span id="state" class="pill open">Commande ouverte</span></div>
 </header>
 <div class="rule">
   <div class="rule-n">×10<br><small>×25</small></div>
   <div><strong>On commande par sachet complet, pas à l'écheveau.</strong><br>
-  Un sachet = <strong>10 écheveaux</strong> pour les fils classiques (1 kg en 100 g), mais <strong>25 écheveaux pour les minis (20 g) et les micros (10 g)</strong>. Le nombre exact est indiqué sous chaque prix. Les prix affichés sont ceux du sachet entier. Commandes ouvertes jusqu'au <strong>mercredi 9 décembre 2026 à minuit</strong>.</div>
+  Un sachet = <strong>10 écheveaux</strong> pour les fils classiques (1 kg en 100 g), mais <strong>25 écheveaux pour les minis (20 g) et les micros (10 g)</strong>. Le nombre exact est indiqué sous chaque prix. Les prix affichés sont ceux du sachet entier. Commandes ouvertes jusqu'au <strong id="dl2">dimanche 13 décembre 2026 à minuit</strong>.</div>
 </div>
 
 <div style="margin-top:18px">
@@ -60,6 +60,7 @@ const C=JSON.parse(document.getElementById('cat').textContent).map(r=>({k:r[0],c
 const BY=Object.fromEntries(C.map(p=>[p.k,p]));
 const cfg=JSON.parse(document.getElementById('cfg').textContent);
 const LIMITE=new Date(cfg.limite);
+try{const jr=LIMITE.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',timeZone:'Europe/Paris'});document.getElementById('dl1').textContent=jr;document.getElementById('dl2').textContent=jr+' '+LIMITE.toLocaleDateString('fr-FR',{year:'numeric',timeZone:'Europe/Paris'})+' à minuit';}catch(e){}
 const CATS=['Tout','Lace','Fingering','Sport','DK','Aran','Chunky','Sock Blanks','Broderie'];
 const $=id=>document.getElementById(id);
 const eur=n=>n.toLocaleString('fr-FR',{style:'currency',currency:'EUR'});
